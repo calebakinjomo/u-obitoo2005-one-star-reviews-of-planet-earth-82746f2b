@@ -10,8 +10,12 @@ const ENTRY =
 
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-if (ENTRY.length < 1 || ENTRY.length > 159) {
-  throw new Error(`entry must be 1-159 chars, got ${ENTRY.length}`);
+// The gate counts characters, not UTF-16 code units, so count code points
+// (a non-BMP character is one char to the gate but two to .length).
+const ENTRY_CHARS = [...ENTRY].length;
+
+if (ENTRY_CHARS < 1 || ENTRY_CHARS > 159) {
+  throw new Error(`entry must be 1-159 chars, got ${ENTRY_CHARS}`);
 }
 if (ENTRY.trim().length === 0) {
   throw new Error("entry must not be only whitespace");
@@ -22,4 +26,4 @@ if (/[\r\n]/.test(ENTRY)) {
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), ENTRY, "utf8");
-console.log(`wrote ${ENTRY.length}-char entry to ${join(outputDir, "entry.txt")}`);
+console.log(`wrote ${ENTRY_CHARS}-char entry to ${join(outputDir, "entry.txt")}`);
